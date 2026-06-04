@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happix – Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --red: #E50914;
+  --red-glow: rgba(229,9,20,0.35);
+  --red-soft: rgba(229,9,20,0.12);
+  --bg: #080808;
+  --surface: rgba(18,18,18,0.92);
+  --surface2: rgba(30,30,30,0.8);
+  --border: rgba(255,255,255,0.09);
+  --border-focus: rgba(229,9,20,0.6);
+  --text: #ffffff;
+  --muted: #888;
+  --muted2: #555;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --radius: 8px;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+/* ANIMATED BACKGROUND */
+.bg {
+  position: fixed; inset: 0; z-index: 0;
+  overflow: hidden;
+}
+.bg-grid {
+  position: absolute; inset: -50%;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridDrift 30s linear infinite;
+}
+@keyframes gridDrift {
+  from { transform: translate(0,0); }
+  to   { transform: translate(60px,60px); }
+}
+.bg-orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); animation: orbFloat ease-in-out infinite alternate;
+}
+.orb1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(229,9,20,0.18) 0%, transparent 70%);
+  top: -200px; left: -200px;
+  animation-duration: 8s;
+}
+.orb2 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(80,0,200,0.1) 0%, transparent 70%);
+  bottom: -150px; right: -100px;
+  animation-duration: 11s; animation-delay: -4s;
+}
+.orb3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(229,9,20,0.1) 0%, transparent 70%);
+  top: 50%; right: 20%;
+  animation-duration: 13s; animation-delay: -7s;
+}
+@keyframes orbFloat {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(30px, 20px) scale(1.08); }
+}
+
+/* FILM STRIP LEFT */
+.film-strip {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 56px; z-index: 1;
+  background: rgba(0,0,0,0.6);
+  border-right: 1px solid rgba(255,255,255,0.04);
+  display: flex; flex-direction: column; align-items: center; overflow: hidden;
+}
+.film-strip::before, .film-strip::after {
+  content: '';
+  position: absolute; left: 8px; right: 8px;
+  height: 100%;
+  border-left: 2px solid rgba(229,9,20,0.15);
+  border-right: 2px solid rgba(229,9,20,0.15);
+}
+.film-holes {
+  display: flex; flex-direction: column; gap: 0;
+  animation: filmRoll 12s linear infinite;
+  padding-top: 16px;
+}
+@keyframes filmRoll {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-50%); }
+}
+.film-hole {
+  width: 18px; height: 14px;
+  border: 1.5px solid rgba(255,255,255,0.12);
+  border-radius: 3px; margin: 10px auto;
+  background: rgba(0,0,0,0.5);
+  flex-shrink: 0;
+}
+.film-scene {
+  width: 34px; height: 28px; border-radius: 3px;
+  margin: 4px auto; flex-shrink: 0;
+}
+.fs1 { background: linear-gradient(135deg,#1a0033,#8b0000); }
+.fs2 { background: linear-gradient(135deg,#003366,#006600); }
+.fs3 { background: linear-gradient(135deg,#330033,#cc0099); }
+.fs4 { background: linear-gradient(135deg,#1a1a00,#999900); }
+.fs5 { background: linear-gradient(135deg,#001a33,#0066cc); }
+.fs6 { background: linear-gradient(135deg,#330000,#cc3300); }
+
+/* FILM STRIP RIGHT */
+.film-strip-right {
+  position: fixed; right: 0; top: 0; bottom: 0; width: 56px; z-index: 1;
+  background: rgba(0,0,0,0.6);
+  border-left: 1px solid rgba(255,255,255,0.04);
+  display: flex; flex-direction: column; align-items: center; overflow: hidden;
+}
+.film-strip-right::before, .film-strip-right::after {
+  content: '';
+  position: absolute; left: 8px; right: 8px; height: 100%;
+  border-left: 2px solid rgba(229,9,20,0.15);
+  border-right: 2px solid rgba(229,9,20,0.15);
+}
+.film-holes-r {
+  display: flex; flex-direction: column; gap: 0;
+  animation: filmRoll2 16s linear infinite;
+  padding-top: 32px;
+}
+@keyframes filmRoll2 {
+  from { transform: translateY(-50%); }
+  to   { transform: translateY(0); }
+}
+
+/* MAIN LAYOUT */
+.page {
+  position: relative; z-index: 2;
+  height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 0 80px;
+}
+
+/* LOGO inside card */
+.top-logo {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 42px; letter-spacing: 4px;
+  color: #fff; text-decoration: none;
+  margin-bottom: 14px;
+}
+.top-logo span { color: var(--red); }
+
+/* CARD */
+.card {
+  width: 100%; max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 44px 44px 36px;
+  backdrop-filter: blur(24px);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.04) inset,
+    0 40px 80px rgba(0,0,0,0.6),
+    0 0 80px rgba(229,9,20,0.06);
+  animation: cardRise 0.7s cubic-bezier(.22,1,.36,1) both;
+  animation-delay: 0.1s;
+}
+@keyframes cardRise {
+  from { opacity: 0; transform: translateY(32px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 38px; letter-spacing: 2px;
+  margin-bottom: 6px;
+  line-height: 1;
+}
+.card-subtitle {
+  font-size: 14px; color: var(--muted);
+  margin-bottom: 32px; font-weight: 300;
+}
+
+/* TABS */
+.tabs {
+  display: flex; gap: 0;
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--radius); padding: 4px;
+  margin-bottom: 28px;
+}
+.tab {
+  flex: 1; padding: 9px; text-align: center;
+  font-size: 13px; font-weight: 500;
+  border-radius: 6px; cursor: pointer;
+  transition: all 0.2s; color: var(--muted);
+  border: none; background: none;
+}
+.tab.active {
+  background: var(--red);
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(229,9,20,0.4);
+}
+
+/* FORM */
+.form-group {
+  margin-bottom: 16px; position: relative;
+}
+.form-label {
+  display: block; font-size: 11px; font-weight: 600;
+  letter-spacing: 1px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px;
+}
+.input-wrap { position: relative; }
+.input-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 16px; pointer-events: none; color: var(--muted2);
+  transition: color 0.2s;
+}
+input[type="email"],
+input[type="password"],
+input[type="text"] {
+  width: 100%; background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: #fff; font-family: var(--font-body); font-size: 15px;
+  padding: 13px 44px 13px 44px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  outline: none; -webkit-appearance: none;
+}
+input:focus {
+  border-color: var(--border-focus);
+  background: rgba(229,9,20,0.04);
+  box-shadow: 0 0 0 3px rgba(229,9,20,0.1);
+}
+input:focus ~ .input-icon,
+.input-wrap:focus-within .input-icon { color: var(--red); }
+.input-wrap:focus-within .input-icon { color: var(--red); }
+
+.toggle-pw {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  color: var(--muted); font-size: 16px; padding: 2px;
+  transition: color 0.2s;
+}
+.toggle-pw:hover { color: #fff; }
+
+/* REMEMBER + FORGOT */
+.form-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 22px; margin-top: -4px;
+}
+.remember {
+  display: flex; align-items: center; gap: 8px;
+  cursor: pointer; user-select: none;
+}
+.remember input[type="checkbox"] {
+  width: 16px; height: 16px; padding: 0;
+  accent-color: var(--red); cursor: pointer;
+  border-radius: 3px;
+}
+.remember span { font-size: 13px; color: var(--muted); }
+.forgot { font-size: 13px; color: var(--red); text-decoration: none; font-weight: 500; }
+.forgot:hover { text-decoration: underline; }
+
+/* SUBMIT */
+.btn-submit {
+  width: 100%; padding: 14px;
+  background: var(--red); color: #fff;
+  border: none; border-radius: var(--radius);
+  font-family: var(--font-display); font-size: 20px; letter-spacing: 2px;
+  cursor: pointer; transition: all 0.2s;
+  position: relative; overflow: hidden;
+  box-shadow: 0 4px 20px rgba(229,9,20,0.35);
+}
+.btn-submit:hover {
+  background: #ff1e2a;
+  box-shadow: 0 6px 28px rgba(229,9,20,0.5);
+  transform: translateY(-1px);
+}
+.btn-submit:active { transform: translateY(0); }
+.btn-submit .btn-shine {
+  position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  animation: shine 3s ease infinite;
+}
+@keyframes shine {
+  0% { left: -100%; }
+  30%, 100% { left: 150%; }
+}
+
+/* DIVIDER */
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 22px 0; color: var(--muted2); font-size: 12px;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* SOCIAL BTNS */
+.social-btns { display: flex; gap: 10px; }
+.btn-social {
+  flex: 1; padding: 11px 8px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); color: #fff;
+  font-family: var(--font-body); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-social:hover { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.2); }
+.social-icon { font-size: 16px; }
+
+/* FOOTER */
+.card-footer {
+  text-align: center; margin-top: 24px;
+  font-size: 13px; color: var(--muted);
+}
+.card-footer a { color: var(--red); text-decoration: none; font-weight: 500; }
+.card-footer a:hover { text-decoration: underline; }
+
+/* BOTTOM NOTE */
+.bottom-note {
+  margin-top: 20px; text-align: center;
+  font-size: 12px; color: var(--muted2);
+  animation: cardRise 0.7s ease both; animation-delay: 0.3s;
+  max-width: 360px;
+}
+.bottom-note a { color: var(--muted); text-decoration: underline; }
+
+/* ERROR STATE */
+.error-msg {
+  background: rgba(229,9,20,0.1); border: 1px solid rgba(229,9,20,0.3);
+  border-radius: 6px; padding: 10px 14px;
+  font-size: 13px; color: #ff6b6b;
+  margin-bottom: 16px; display: none;
+}
+.error-msg.visible { display: block; animation: shake 0.4s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+/* SUCCESS */
+.success-overlay {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(0,0,0,0.95);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s;
+}
+.success-overlay.show { opacity: 1; pointer-events: all; }
+.success-icon {
+  font-size: 64px; margin-bottom: 24px;
+  animation: popIn 0.5s cubic-bezier(.22,1,.36,1) both;
+  animation-delay: 0.1s;
+}
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.success-title {
+  font-family: var(--font-display);
+  font-size: 44px; letter-spacing: 2px; margin-bottom: 10px;
+  animation: cardRise 0.5s ease both; animation-delay: 0.25s;
+}
+.success-sub {
+  color: var(--muted); font-size: 15px;
+  animation: cardRise 0.5s ease both; animation-delay: 0.35s;
+}
+
+/* Signup hidden */
+#signup-form { display: none; }
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div class="bg">
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+</div>
+
+<!-- FILM STRIPS -->
+<div class="film-strip" aria-hidden="true">
+  <div class="film-holes" id="fh1"></div>
+</div>
+<div class="film-strip-right" aria-hidden="true">
+  <div class="film-holes-r" id="fh2"></div>
+</div>
+
+<!-- MAIN -->
+<main class="page">
+  <div class="card">
+    <a href="happix.html" class="top-logo">HAPP<span>IX</span></a>
+    <h1 class="card-title">WELCOME BACK</h1>
+    <p class="card-subtitle">Sign in to continue watching</p>
+
+    <!-- TABS -->
+    <div class="tabs" role="tablist">
+      <button class="tab active" id="tab-login" onclick="switchTab('login')" role="tab">Sign In</button>
+      <button class="tab" id="tab-signup" onclick="switchTab('signup')" role="tab">Create Account</button>
+    </div>
+
+    <!-- ERROR -->
+    <div class="error-msg" id="error-msg">⚠ Incorrect email or password. Please try again.</div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form">
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉</span>
+          <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+          <button class="toggle-pw" onclick="togglePw('password', this)" type="button" aria-label="Toggle password visibility">👁</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="remember">
+          <input type="checkbox" id="remember" checked>
+          <span>Remember me</span>
+        </label>
+        <a href="#" class="forgot">Forgot password?</a>
+      </div>
+
+      <button class="btn-submit" onclick="handleLogin()">
+        <div class="btn-shine"></div>
+        SIGN IN
+      </button>
+
+      <div class="divider">or continue with</div>
+
+      <div class="social-btns">
+        <button class="btn-social">
+          <span class="social-icon">G</span> Google
+        </button>
+        <button class="btn-social">
+          <span class="social-icon">f</span> Facebook
+        </button>
+        <button class="btn-social">
+          <span class="social-icon">🍎</span> Apple
+        </button>
+      </div>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signup-form">
+      <div class="form-group">
+        <label class="form-label" for="su-name">Full Name</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" id="su-name" placeholder="Your full name">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="su-email">Email Address</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉</span>
+          <input type="email" id="su-email" placeholder="you@example.com">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="su-password">Create Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="su-password" placeholder="Min. 8 characters">
+          <button class="toggle-pw" onclick="togglePw('su-password', this)" type="button">👁</button>
+        </div>
+      </div>
+
+      <button class="btn-submit" onclick="handleSignup()" style="margin-top:8px">
+        <div class="btn-shine"></div>
+        CREATE ACCOUNT
+      </button>
+
+      <div class="divider">or sign up with</div>
+
+      <div class="social-btns">
+        <button class="btn-social"><span class="social-icon">G</span> Google</button>
+        <button class="btn-social"><span class="social-icon">f</span> Facebook</button>
+        <button class="btn-social"><span class="social-icon">🍎</span> Apple</button>
+      </div>
+    </div>
+
+    <p class="card-footer" id="footer-note">
+      New to Happix? <a href="#" onclick="switchTab('signup'); return false;">Create a free account</a>
+    </p>
+  </div>
+
+  <p class="bottom-note">
+    By signing in, you agree to our <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>. This page is protected by reCAPTCHA.
+  </p>
+</main>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-icon">🎬</div>
+  <div class="success-title">LET'S WATCH!</div>
+  <p class="success-sub">Redirecting to your feed…</p>
+</div>
+
+<script>
+// Build film strips
+function buildFilmStrip(el, reverse) {
+  const colors = ['fs1','fs2','fs3','fs4','fs5','fs6'];
+  let html = '';
+  for (let i = 0; i < 40; i++) {
+    html += `<div class="film-hole"></div>`;
+    html += `<div class="film-scene ${colors[i % colors.length]}"></div>`;
+  }
+  // duplicate for seamless loop
+  el.innerHTML = html + html;
+}
+buildFilmStrip(document.getElementById('fh1'));
+buildFilmStrip(document.getElementById('fh2'));
+
+// Tab switching
+function switchTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('tab-login').classList.toggle('active', isLogin);
+  document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+  document.getElementById('login-form').style.display = isLogin ? '' : 'none';
+  document.getElementById('signup-form').style.display = isLogin ? 'none' : '';
+  document.getElementById('footer-note').innerHTML = isLogin
+    ? `New to Happix? <a href="#" onclick="switchTab('signup'); return false;">Create a free account</a>`
+    : `Already have an account? <a href="#" onclick="switchTab('login'); return false;">Sign in</a>`;
+  document.getElementById('error-msg').classList.remove('visible');
+  const card = document.querySelector('.card-title');
+  card.textContent = isLogin ? 'WELCOME BACK' : 'JOIN HAPPIX';
+  document.querySelector('.card-subtitle').textContent = isLogin
+    ? 'Sign in to continue watching'
+    : 'Start your free month today';
+}
+
+// Toggle password
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁';
+}
+
+// Login handler
+function handleLogin() {
+  const email = document.getElementById('email').value;
+  const pass = document.getElementById('password').value;
+  if (!email || !pass) {
+    const err = document.getElementById('error-msg');
+    err.textContent = '⚠ Please enter your email and password.';
+    err.classList.add('visible');
+    setTimeout(() => err.classList.remove('visible'), 3000);
+    return;
+  }
+  const btn = document.querySelector('#login-form .btn-submit');
+  btn.textContent = 'SIGNING IN…';
+  btn.style.opacity = '0.7';
+  setTimeout(showSuccess, 1200);
+}
+
+// Signup handler
+function handleSignup() {
+  const name = document.getElementById('su-name').value;
+  const email = document.getElementById('su-email').value;
+  const pass = document.getElementById('su-password').value;
+  if (!name || !email || !pass) {
+    const err = document.getElementById('error-msg');
+    err.textContent = '⚠ Please fill in all fields.';
+    err.classList.add('visible');
+    setTimeout(() => err.classList.remove('visible'), 3000);
+    return;
+  }
+  const btn = document.querySelector('#signup-form .btn-submit');
+  btn.textContent = 'CREATING ACCOUNT…';
+  btn.style.opacity = '0.7';
+  setTimeout(showSuccess, 1200);
+}
+
+function showSuccess() {
+  document.getElementById('success-overlay').classList.add('show');
+  setTimeout(() => {
+    window.location.href = 'happix.html';
+  }, 2400);
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (document.getElementById('signup-form').style.display === 'none' || !document.getElementById('signup-form').style.display) {
+    const loginVisible = document.getElementById('tab-login').classList.contains('active');
+    loginVisible ? handleLogin() : handleSignup();
+  }
+});
+
+// Input focus animation
+document.querySelectorAll('input[type="email"], input[type="password"], input[type="text"]').forEach(inp => {
+  inp.addEventListener('focus', () => {
+    inp.closest('.form-group').querySelector('.form-label').style.color = '#E50914';
+  });
+  inp.addEventListener('blur', () => {
+    inp.closest('.form-group').querySelector('.form-label').style.color = '';
+  });
+});
+</script>
+</body>
+</html>
